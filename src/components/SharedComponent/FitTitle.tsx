@@ -9,6 +9,16 @@ export interface FitTitleProps {
   className?: string
   as?: 'h3' | 'h2' | 'h4' | 'div' | 'span'
   titleTooltip?: string
+  /** Reserved line count (default 3). */
+  lines?: number
+  /** Line-height ratio used for measurement and reserved height (default 1.3). */
+  lineHeight?: number
+  /** Smallest font size to try before clamping (default 15). */
+  minSize?: number
+  /** Font weight class (default bold). */
+  fontWeight?: 'bold' | 'semibold'
+  /** Override the viewport-based base size, e.g. a clamp() equivalent. */
+  sizeForWidth?: (viewportWidth: number) => number
 }
 
 /**
@@ -25,6 +35,11 @@ export const FitTitle: React.FC<FitTitleProps> = ({
   className = '',
   as: Component = 'h3',
   titleTooltip,
+  lines = 3,
+  lineHeight = 1.3,
+  minSize = 15,
+  fontWeight = 'bold',
+  sizeForWidth,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLElement>(null)
@@ -37,8 +52,13 @@ export const FitTitle: React.FC<FitTitleProps> = ({
     if (!container || !textEl) return
 
     const width = window.innerWidth
-    const baseSize = width >= 1024 ? 20 : width >= 640 ? 18 : 17
-    const lineHeightRatio = 1.3
+    const baseSize = sizeForWidth
+      ? sizeForWidth(width)
+      : width >= 1024
+        ? 20
+        : width >= 640
+          ? 18
+          : 17
 
     // Temporarily reset styles for accurate measurement
     textEl.style.display = 'block'
@@ -48,26 +68,26 @@ export const FitTitle: React.FC<FitTitleProps> = ({
 
     let currentSize = baseSize
     textEl.style.fontSize = `${currentSize}px`
-    textEl.style.lineHeight = `${lineHeightRatio}`
+    textEl.style.lineHeight = `${lineHeight}`
 
-    // Max height budget for 3 lines at currentSize
+    // Max height budget for `lines` lines at currentSize
     // Allow small 2px buffer for font metric rounding
-    while (currentSize > 15) {
-      const maxThreeLineHeight = currentSize * lineHeightRatio * 3 + 2.5
-      if (textEl.scrollHeight <= maxThreeLineHeight) {
+    while (currentSize > minSize) {
+      const maxLineHeight = currentSize * lineHeight * lines + 2.5
+      if (textEl.scrollHeight <= maxLineHeight) {
         break
       }
       currentSize -= 1
       textEl.style.fontSize = `${currentSize}px`
     }
 
-    const finalMaxHeight = currentSize * lineHeightRatio * 3 + 2.5
+    const finalMaxHeight = currentSize * lineHeight * lines + 2.5
     const stillOverflows = textEl.scrollHeight > finalMaxHeight
 
     if (stillOverflows) {
       textEl.style.display = '-webkit-box'
       textEl.style.webkitBoxOrient = 'vertical'
-      textEl.style.webkitLineClamp = '3'
+      textEl.style.webkitLineClamp = `${lines}`
       textEl.style.overflow = 'hidden'
       setIsClamped(true)
     } else {
@@ -83,7 +103,7 @@ export const FitTitle: React.FC<FitTitleProps> = ({
 
   useIsomorphicLayoutEffect(() => {
     fitText()
-  }, [title])
+  }, [title, lines, lineHeight, minSize, sizeForWidth])
 
   useEffect(() => {
     fitText()
@@ -101,26 +121,30 @@ export const FitTitle: React.FC<FitTitleProps> = ({
     })
     ro.observe(container)
     return () => ro.disconnect()
-  }, [title])
+  }, [title, lines, lineHeight, minSize, sizeForWidth])
+
+  const reservedHeight = `calc(${lines} * ${lineHeight}em)`
 
   return (
     <div
       ref={containerRef}
-      className="relative flex flex-col justify-start w-full min-h-[calc(3*1.3em)] h-[calc(3*1.3em)] overflow-hidden"
+      className="relative flex w-full flex-col justify-start overflow-hidden"
       style={{
-        lineHeight: 1.3,
+        lineHeight,
+        minHeight: reservedHeight,
+        height: reservedHeight,
       }}
     >
       <Component
         ref={textRef as any}
         title={titleTooltip || title}
-        className={`break-words font-bold tracking-tight transition-colors ${className}`}
+        className={`break-words tracking-tight transition-colors ${fontWeight === 'semibold' ? 'font-semibold' : 'font-bold'} ${className}`}
         style={{
-          lineHeight: 1.3,
+          lineHeight,
           fontSize: fontSize ? `${fontSize}px` : undefined,
           display: isClamped ? '-webkit-box' : undefined,
           WebkitBoxOrient: isClamped ? 'vertical' : undefined,
-          WebkitLineClamp: isClamped ? 3 : undefined,
+          WebkitLineClamp: isClamped ? lines : undefined,
           overflow: isClamped ? 'hidden' : undefined,
         }}
       >

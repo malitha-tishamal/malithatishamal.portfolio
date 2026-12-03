@@ -141,8 +141,6 @@ export const CertificationsList: React.FC<CertificationsListProps> = ({ initialI
     return () => clearTimeout(timer);
   }, [filtered, loading]);
 
-  const slidesToShow = Math.min(filtered.length, 3);
-
   // The six newest certificates (same date field as the marquee sort).
   const latestIds = useMemo(() => {
     return new Set(
@@ -159,7 +157,7 @@ export const CertificationsList: React.FC<CertificationsListProps> = ({ initialI
     dots: false,
     arrows: false, // Using our custom arrow buttons
     infinite: filtered.length > 3,
-    slidesToShow,
+    variableWidth: true,
     slidesToScroll: 1,
     swipe: true,
     swipeToSlide: true,
@@ -186,24 +184,6 @@ export const CertificationsList: React.FC<CertificationsListProps> = ({ initialI
         }
       }, 80);
     },
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: Math.min(filtered.length, 2),
-          slidesToScroll: 1,
-          swipeToSlide: true,
-        },
-      },
-      {
-        breakpoint: 640,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          swipeToSlide: true,
-        },
-      },
-    ],
   };
 
   return (

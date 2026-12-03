@@ -8,6 +8,7 @@ import {
   trackCertificationHover,
 } from "@/utils/certificationAnalytics";
 import { splitVisibleTags } from "@/components/SharedComponent/MarqueeRows/ContentCard";
+import { FitTitle } from "@/components/SharedComponent/FitTitle";
 import { RelativeTimePill } from "@/components/SharedComponent/RelativeTimePill";
 import {
   formatCertificateDate,
@@ -15,11 +16,16 @@ import {
   getCertificateIssueDate,
 } from "@/utils/certificateDate";
 
-/** Fixed card width used by the marquee; tablet ~380px, desktop ~470px (~15% smaller) */
-export const CERT_CARD_WIDTH = "w-[85vw] sm:w-[380px] xl:w-[470px]";
+/** Card width comes from the .cert-card --card-width variable (globals.css). */
+export const CERT_CARD_WIDTH = "w-[var(--card-width)]";
 
-const CARD_SIZES = "(max-width: 640px) 85vw, (max-width: 1280px) 380px, 470px";
+const CARD_SIZES =
+  "(max-width: 640px) 85vw, (max-width: 1280px) 310px, 390px";
 const TAG_BUDGET = 72;
+
+/** JS mirror of the title's clamp(17px, 1.1vw, 19px) for FitTitle measuring. */
+const certTitleBaseSize = (viewportWidth: number) =>
+  Math.min(19, Math.max(17, viewportWidth * 0.011));
 
 interface CertificationCardItemProps {
   item: CertificationItem;
@@ -59,7 +65,7 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
   item,
   onPreview,
   latest = false,
-  widthClass = "w-full",
+  widthClass = "w-[var(--card-width)]",
   className = "",
 }) => {
   const [copied, setCopied] = useState(false);
@@ -105,7 +111,7 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
     item.logoBgColor?.toLowerCase() === "white";
   const customBg = !isTransparent && !isWhite ? item.logoBgColor : undefined;
 
-  const logoContainerCls = `h-12 w-12 ${logoShapeClass} flex shrink-0 items-center justify-center overflow-hidden p-1.5 shadow-xs transition-all ${
+  const logoContainerCls = `h-11 w-11 ${logoShapeClass} flex shrink-0 items-center justify-center overflow-hidden p-1.5 shadow-xs transition-all ${
     isTransparent
       ? "border border-border/80 bg-transparent dark:border-dark_border"
       : isWhite
@@ -243,14 +249,7 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
     <article
       onMouseEnter={() => trackCertificationHover(item.id)}
       data-content-card=""
-      style={
-        {
-          "--card-width": "470px",
-          "--card-pad": "20px",
-          "--preview-height": "220px",
-        } as React.CSSProperties
-      }
-      className={`group relative flex shrink-0 flex-col overflow-hidden rounded-3xl border border-border/70 bg-white p-5 shadow-xs transition-shadow duration-300 hover:shadow-2xl dark:border-dark_border dark:bg-darklight ${widthClass} ${className}`}
+      className={`cert-card group relative flex shrink-0 flex-col overflow-hidden rounded-3xl border border-border/70 bg-white p-[var(--card-pad)] shadow-xs transition-shadow duration-300 hover:shadow-2xl dark:border-dark_border dark:bg-darklight ${widthClass} ${className}`}
     >
       {/* Stretched primary action. Real <button>, so the article keeps its
           landmark semantics and nested controls stay separate. */}
@@ -271,8 +270,8 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
             <Image
               src={item.issuerLogo}
               alt=""
-              width={36}
-              height={36}
+              width={32}
+              height={32}
               className="max-h-full max-w-full object-contain"
               unoptimized
             />
@@ -281,26 +280,28 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="min-h-[calc(2*1.3em)] h-[calc(2*1.3em)] overflow-hidden flex flex-col justify-start">
-            <h3
-              title={item.title}
-              className="line-clamp-2 text-[16px] sm:text-[17px] xl:text-[19px] leading-[1.3] font-bold break-words text-midnight_text transition-colors group-hover:text-primary dark:text-white"
-            >
-              {item.title}
-            </h3>
-          </div>
+        <div className="min-w-0 flex-1 text-[clamp(17px,1.1vw,19px)]">
+          <FitTitle
+            title={item.title}
+            as="h3"
+            lines={2}
+            lineHeight={1.35}
+            minSize={15}
+            fontWeight="semibold"
+            sizeForWidth={certTitleBaseSize}
+            className="text-midnight_text transition-colors group-hover:text-primary dark:text-white"
+          />
           <p
             title={item.issuer}
-            className="mt-1 truncate h-5 flex items-center text-[13px] sm:text-[14px] font-medium text-gray-500 dark:text-gray-400"
+            className="mt-0.5 flex h-5 items-center truncate text-sm font-medium text-gray-500 dark:text-gray-400"
           >
             {item.issuer}
           </p>
         </div>
       </div>
 
-      {/* Meta row — issued date + expiry, exactly one line, 13px chips */}
-      <div className="mb-2.5 flex h-[28px] shrink-0 items-center gap-1.5 overflow-hidden text-[12px] sm:text-[13px]">
+      {/* Meta row — issued date + expiry, exactly one line, 12.5px chips */}
+      <div className="mb-2.5 flex h-[28px] shrink-0 items-center gap-1.5 overflow-hidden text-[12.5px]">
         <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-border/60 bg-gray-100 px-2.5 py-0.5 font-semibold text-gray-700 dark:border-dark_border dark:bg-darkmode dark:text-gray-300">
           <svg
             className="h-3 w-3 shrink-0 text-gray-500"
@@ -324,14 +325,14 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
         </span>
       </div>
 
-      {/* Credential ID — fixed 32px height, 13px font */}
-      <div className="mb-2.5 flex h-[32px] shrink-0 items-center gap-1.5 rounded-lg border border-border/60 bg-gray-50 px-2.5 text-[12px] sm:text-[13px] dark:border-dark_border dark:bg-darkmode">
+      {/* Credential ID — fixed 36px height, 13px font */}
+      <div className="mb-2.5 flex h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-border/60 bg-gray-50 px-2.5 text-[13px] dark:border-dark_border dark:bg-darkmode">
         <span className="shrink-0 font-semibold text-gray-500">ID:</span>
         {item.credentialId ? (
           <>
             <span
               title={item.credentialId}
-              className="min-w-0 flex-1 truncate font-mono text-[12px] sm:text-[13px] text-gray-600 dark:text-gray-400"
+              className="min-w-0 flex-1 truncate font-mono text-[13px] text-gray-600 dark:text-gray-400"
             >
               {item.credentialId}
             </span>
@@ -340,7 +341,7 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
               onClick={handleCopyId}
               onKeyDown={stop}
               aria-label={copied ? "Credential ID copied" : "Copy credential ID"}
-              className="relative z-20 -mx-1 -my-2 inline-flex min-h-[32px] shrink-0 items-center justify-center rounded px-1.5 py-2 text-[12px] font-bold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-hidden cursor-pointer"
+              className="relative z-20 -mx-1 -my-2 inline-flex min-h-[36px] shrink-0 items-center justify-center rounded px-1.5 py-2 text-[12px] font-bold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-hidden cursor-pointer"
             >
               {copied ? "Copied" : "Copy"}
             </button>
@@ -352,8 +353,8 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
         )}
       </div>
 
-      {/* Skills — exactly two rows (52px), 13px font, +N chip carries rest */}
-      <div className="mb-3 flex h-[52px] shrink-0 flex-wrap content-start gap-1 overflow-hidden text-[12px] sm:text-[13px]">
+      {/* Skills — exactly two rows (48px), 12.5px font, +N chip carries rest */}
+      <div className="mb-3 flex h-[48px] shrink-0 flex-wrap content-start gap-1 overflow-hidden text-[12.5px] leading-4">
         {visibleTags.map((skill, index) => (
           <span
             key={`${skill}-${index}`}
@@ -373,8 +374,8 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
         )}
       </div>
 
-      {/* Preview — fixed 220px box, object-fit: contain, 16:10 box */}
-      <div className="relative mb-3.5 h-[220px] w-full shrink-0 overflow-hidden rounded-xl border border-border/70 bg-slate-900/5 p-1.5 dark:border-dark_border dark:bg-slate-950/40">
+      {/* Preview — height from --preview-height, object-fit: contain */}
+      <div className="relative mb-3.5 h-[var(--preview-height)] w-full shrink-0 overflow-hidden rounded-xl border border-border/70 bg-slate-900/5 p-1.5 dark:border-dark_border dark:bg-slate-950/40">
         <div className="relative h-full w-full">{renderCertificatePreview()}</div>
 
         <RelativeTimePill
@@ -463,14 +464,14 @@ export const CertificationCardItem: React.FC<CertificationCardItemProps> = ({
 
 /** Same shell and block heights as the real card, so nothing shifts in. */
 export const CertificationCardSkeleton: React.FC<{ widthClass?: string }> = ({
-  widthClass = "w-full",
+  widthClass = "w-[var(--card-width)]",
 }) => (
   <div
     data-content-card=""
-    className={`flex shrink-0 animate-pulse flex-col rounded-3xl border border-border/40 bg-gray-100 p-5 dark:border-dark_border/40 dark:bg-darklight ${widthClass}`}
+    className={`cert-card flex shrink-0 animate-pulse flex-col rounded-3xl border border-border/40 bg-gray-100 p-[var(--card-pad)] dark:border-dark_border/40 dark:bg-darklight ${widthClass}`}
   >
     <div className="mb-3 flex h-[76px] items-start gap-3">
-      <div className="h-12 w-12 shrink-0 rounded-xl bg-gray-200 dark:bg-darkmode" />
+      <div className="h-11 w-11 shrink-0 rounded-xl bg-gray-200 dark:bg-darkmode" />
       <div className="flex-1 space-y-2 pt-1">
         <div className="h-4 w-3/4 rounded-md bg-gray-200 dark:bg-darkmode" />
         <div className="h-3 w-1/2 rounded-md bg-gray-200 dark:bg-darkmode" />
@@ -480,13 +481,13 @@ export const CertificationCardSkeleton: React.FC<{ widthClass?: string }> = ({
       <div className="h-5 w-32 rounded-full bg-gray-200 dark:bg-darkmode" />
       <div className="h-5 w-24 rounded-full bg-gray-200 dark:bg-darkmode" />
     </div>
-    <div className="mb-2.5 h-[32px] rounded-lg bg-gray-200 dark:bg-darkmode" />
-    <div className="mb-3 flex h-[52px] flex-wrap content-start gap-1">
+    <div className="mb-2.5 h-[36px] rounded-lg bg-gray-200 dark:bg-darkmode" />
+    <div className="mb-3 flex h-[48px] flex-wrap content-start gap-1">
       <div className="h-5 w-16 rounded-md bg-gray-200 dark:bg-darkmode" />
       <div className="h-5 w-20 rounded-md bg-gray-200 dark:bg-darkmode" />
       <div className="h-5 w-14 rounded-md bg-gray-200 dark:bg-darkmode" />
     </div>
-    <div className="mb-3.5 h-[220px] w-full rounded-xl bg-gray-200 dark:bg-darkmode" />
+    <div className="mb-3.5 h-[var(--preview-height)] w-full rounded-xl bg-gray-200 dark:bg-darkmode" />
     <div className="h-[44px] w-full rounded-xl bg-gray-200 dark:bg-darkmode" />
   </div>
 );

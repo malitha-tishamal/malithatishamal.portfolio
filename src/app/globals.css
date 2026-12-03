@@ -269,3 +269,17 @@ body {
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
 }
+
+/* ── Certification card sizing ──────────────────────────────────────────────
+   Scoped to .cert-card so Projects/Achievements/Blog cards are unaffected.
+   All card dimensions scale from these variables. */
+.cert-card {
+  --card-width: clamp(310px, 21vw, 390px);
+  --card-pad: 14px;
+  --preview-height: clamp(110px, 7vw, 145px);
+}
+@media (max-width: 639.98px) {
+  .cert-card {
+    --card-width: min(85vw, 100%);
+  }
+}
