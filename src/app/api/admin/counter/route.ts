@@ -8,7 +8,7 @@ import { CACHE_TAGS } from "@/lib/serverContent";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const counterConfigSchema = z.object({
+const counterConfigSchema = z.object({
   ratingMode: z.enum(["site", "google"]).default("site"),
   googleRating: z.number().min(0).max(5).default(4.9),
   googleReviewCount: z.number().int().min(0).default(0),
