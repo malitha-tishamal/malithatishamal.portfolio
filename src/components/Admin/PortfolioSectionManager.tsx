@@ -919,11 +919,11 @@ export const PortfolioSectionManager: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredItems.map((item, idx) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-darklight rounded-3xl border border-border/50 dark:border-dark_border/50 p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+              className="min-w-0 bg-white dark:bg-darklight rounded-3xl border border-border/50 dark:border-dark_border/50 p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
                 {/* Header info & Order badge */}

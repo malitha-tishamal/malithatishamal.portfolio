@@ -1075,11 +1075,11 @@ export const ProjectsSectionManager: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredProjects.map((item, idx) => (
             <div
               key={item.id}
-              className="group relative bg-white dark:bg-darklight rounded-3xl border border-border/70 dark:border-dark_border p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+              className="group relative min-w-0 bg-white dark:bg-darklight rounded-3xl border border-border/70 dark:border-dark_border p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 {/* Header info */}
@@ -1111,9 +1111,10 @@ export const ProjectsSectionManager: React.FC = () => {
                 </div>
 
                 {/* Card Preview */}
-                <div className="mb-4">
+                <div className="mb-4 min-w-0">
                   <ProjectCardItem
                     project={item}
+                    widthClass="w-full"
                     onClick={() => setPreviewProject(item)}
                   />
                 </div>
