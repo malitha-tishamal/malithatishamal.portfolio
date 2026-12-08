@@ -9,6 +9,7 @@ import {
   defaultServices,
   defaultServicesContent,
 } from "@/types/service";
+import { DetailModal } from "@/components/SharedComponent/DetailModal";
 
 interface ServicesProps {
   initialServices?: ServiceItem[];
@@ -82,23 +83,6 @@ const Services: React.FC<ServicesProps> = ({ initialServices, initialContent }) 
       console.warn("Could not fetch services section settings:", e);
     }
   }, []);
-
-  // 3. Body scroll lock + Escape key to close modal
-  useEffect(() => {
-    if (selectedService) {
-      document.body.style.overflow = "hidden";
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setSelectedService(null);
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = "unset";
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [selectedService]);
 
   const handleContactService = (e: React.MouseEvent, serviceTitle: string) => {
     e.stopPropagation(); // prevent modal opening
@@ -283,150 +267,76 @@ const Services: React.FC<ServicesProps> = ({ initialServices, initialContent }) 
 
       {/* ═══════════ DETAILED SERVICE MODAL POPUP ═══════════ */}
       {selectedService && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-md transition-all duration-300 animate-fadeIn overflow-y-auto"
-          onClick={() => setSelectedService(null)}
-        >
-          <div
-            className="relative w-full max-w-2xl bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Top Accent Gradient Bar */}
+        <DetailModal
+          open
+          onClose={() => setSelectedService(null)}
+          title={selectedService.title}
+          widthClass="max-w-2xl"
+          topBar={
             <div
               className="h-2 w-full shrink-0"
               style={{
                 backgroundColor: selectedService.colorAccent || "#0a66c2",
               }}
             />
+          }
+          header={
+            <div className="flex min-w-0 flex-1 items-start gap-4">
+              <div
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl shadow-md"
+                style={{
+                  backgroundColor: `${selectedService.colorAccent || "#0a66c2"}20`,
+                  border: `1px solid ${selectedService.colorAccent || "#0a66c2"}40`,
+                }}
+              >
+                {selectedService.icon || "⚡"}
+              </div>
 
-            {/* Close Button */}
-            <button
-              onClick={() => setSelectedService(null)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-dark dark:text-slate-400 dark:hover:text-white flex items-center justify-center text-base font-bold transition cursor-pointer z-10"
-              aria-label="Close dialog"
-            >
-              ✕
-            </button>
-
-            {/* Scrollable Modal Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
-              {/* Header */}
-              <div className="flex items-start gap-4 pr-6">
-                <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-md shrink-0"
+              <div className="min-w-0 flex-1">
+                <span
+                  className="mb-1 inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase"
                   style={{
-                    backgroundColor: `${selectedService.colorAccent || "#0a66c2"}20`,
-                    border: `1px solid ${selectedService.colorAccent || "#0a66c2"}40`,
+                    backgroundColor: `${selectedService.colorAccent || "#0a66c2"}15`,
+                    color: selectedService.colorAccent || "#0a66c2",
+                    borderColor: `${selectedService.colorAccent || "#0a66c2"}30`,
                   }}
                 >
-                  {selectedService.icon || "⚡"}
-                </div>
+                  {selectedService.category}
+                </span>
 
-                <div className="flex-1 min-w-0">
-                  <span
-                    className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1"
-                    style={{
-                      backgroundColor: `${selectedService.colorAccent || "#0a66c2"}15`,
-                      color: selectedService.colorAccent || "#0a66c2",
-                      border: `1px solid ${selectedService.colorAccent || "#0a66c2"}30`,
-                    }}
+                <h2 className="text-xl leading-snug font-black text-slate-900 sm:text-2xl dark:text-white">
+                  {selectedService.title}
+                </h2>
+
+                {selectedService.tagline && (
+                  <p
+                    className="mt-0.5 text-xs font-semibold sm:text-sm"
+                    style={{ color: selectedService.colorAccent || "#0a66c2" }}
                   >
-                    {selectedService.category}
-                  </span>
-
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
-                    {selectedService.title}
-                  </h3>
-
-                  {selectedService.tagline && (
-                    <p
-                      className="text-xs sm:text-sm font-semibold mt-0.5"
-                      style={{ color: selectedService.colorAccent || "#0a66c2" }}
-                    >
-                      {selectedService.tagline}
-                    </p>
-                  )}
-                </div>
+                    {selectedService.tagline}
+                  </p>
+                )}
               </div>
-
-              {/* In-depth Description */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Service Overview &amp; Execution
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
-                  {selectedService.fullDescription || selectedService.shortDescription}
-                </p>
-              </div>
-
-              {/* Deliverables / What's Included */}
-              {selectedService.deliverables && selectedService.deliverables.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                    <span>📋</span> Key Deliverables &amp; Inclusions ({selectedService.deliverables.length})
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {selectedService.deliverables.map((item, dIdx) => (
-                      <div
-                        key={dIdx}
-                        className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 text-xs text-slate-800 dark:text-slate-200"
-                      >
-                        <span
-                          className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] text-white shrink-0 mt-0.5 font-bold"
-                          style={{
-                            backgroundColor: selectedService.colorAccent || "#0a66c2",
-                          }}
-                        >
-                          ✓
-                        </span>
-                        <span className="font-medium leading-snug">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Technologies & Tools */}
-              {selectedService.technologies && selectedService.technologies.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                    <span>🛠️</span> Tech Stack &amp; Tools Used
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedService.technologies.map((tech, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="px-3 py-1 rounded-xl text-xs font-bold border transition hover:scale-105"
-                        style={{
-                          backgroundColor: `${selectedService.colorAccent || "#0a66c2"}12`,
-                          color: selectedService.colorAccent || "#0a66c2",
-                          borderColor: `${selectedService.colorAccent || "#0a66c2"}35`,
-                        }}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
-
-            {/* Modal Footer with Actions */}
-            <div className="p-4 sm:px-8 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <span className="text-xs text-gray-400 font-medium">
+          }
+          footer={
+            <>
+              <span className="text-xs font-medium text-gray-400">
                 Tailored for enterprise &amp; startup projects
               </span>
 
               <div className="flex items-center gap-2.5">
                 <button
+                  type="button"
                   onClick={() => setSelectedService(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   Close
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleInquireService(selectedService)}
-                  className="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md transition cursor-pointer flex items-center gap-1.5"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition"
                   style={{
                     backgroundColor: selectedService.colorAccent || "#0a66c2",
                   }}
@@ -435,9 +345,72 @@ const Services: React.FC<ServicesProps> = ({ initialServices, initialContent }) 
                   Inquire About This Service
                 </button>
               </div>
+            </>
+          }
+        >
+          <div className="space-y-6">
+            {/* In-depth Description */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+              <h4 className="mb-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
+                Service Overview &amp; Execution
+              </h4>
+              <p className="text-xs leading-relaxed whitespace-pre-wrap text-slate-700 sm:text-sm dark:text-slate-300">
+                {selectedService.fullDescription || selectedService.shortDescription}
+              </p>
             </div>
+
+            {/* Deliverables / What's Included */}
+            {selectedService.deliverables && selectedService.deliverables.length > 0 && (
+              <div>
+                <h4 className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  <span>📋</span> Key Deliverables &amp; Inclusions ({selectedService.deliverables.length})
+                </h4>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {selectedService.deliverables.map((item, dIdx) => (
+                    <div
+                      key={dIdx}
+                      className="flex items-start gap-2.5 rounded-xl border border-slate-200/60 bg-slate-50 p-3 text-xs text-slate-800 dark:border-slate-800/60 dark:bg-slate-900/40 dark:text-slate-200"
+                    >
+                      <span
+                        className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                        style={{
+                          backgroundColor: selectedService.colorAccent || "#0a66c2",
+                        }}
+                      >
+                        ✓
+                      </span>
+                      <span className="font-medium leading-snug">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Technologies & Tools */}
+            {selectedService.technologies && selectedService.technologies.length > 0 && (
+              <div>
+                <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  <span>🛠️</span> Tech Stack &amp; Tools Used
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedService.technologies.map((tech, tIdx) => (
+                    <span
+                      key={tIdx}
+                      className="rounded-xl border px-3 py-1 text-xs font-bold transition hover:scale-105"
+                      style={{
+                        backgroundColor: `${selectedService.colorAccent || "#0a66c2"}12`,
+                        color: selectedService.colorAccent || "#0a66c2",
+                        borderColor: `${selectedService.colorAccent || "#0a66c2"}35`,
+                      }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        </DetailModal>
       )}
     </section>
   );

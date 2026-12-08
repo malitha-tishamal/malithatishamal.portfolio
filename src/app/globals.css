@@ -2,6 +2,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Layer scale — header sits below every overlay/modal/toast. */
+:root {
+  --z-header: 40;
+  --z-overlay: 100;
+  --z-modal: 110;
+  --z-toast: 120;
+}
+
+/* Shared detail-modal motion: short fade + tiny scale, disabled for
+   prefers-reduced-motion. */
+@keyframes dm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dm-dialog-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.dm-overlay {
+  animation: dm-fade-in 160ms ease-out;
+}
+.dm-dialog {
+  animation: dm-dialog-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-overlay,
+  .dm-dialog {
+    animation: none;
+  }
+}
+
 /* Self-hosted Inter (the same files next/font downloaded) so the latin subset
    can be preloaded from a stable URL on every platform. The fallback metrics
    are the size-adjusted values next/font computed, so the swap does not shift. */

@@ -126,6 +126,17 @@ export const HeroSectionManager: React.FC = () => {
         updatedAt: serverTimestamp(),
       });
 
+      // Trigger on-demand ISR revalidation so the homepage updates immediately
+      try {
+        await fetch("/api/revalidate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tag: "site", path: "/" }),
+        });
+      } catch (revalErr) {
+        console.warn("Hero revalidation warning:", revalErr);
+      }
+
       toast.success("Hero Section content updated successfully!", {
         id: toastId,
       });

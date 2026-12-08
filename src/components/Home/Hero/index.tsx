@@ -17,7 +17,6 @@ const Hero: React.FC<HeroProps> = ({ initialData }) => {
 
   // Real-time Firestore sync with defaultHeroContent fallback
   useEffect(() => {
-    if (initialData) return;
     try {
       const docRef = doc(db, 'siteContent', 'hero')
       const unsubscribe = onSnapshot(
